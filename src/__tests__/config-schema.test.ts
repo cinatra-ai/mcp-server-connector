@@ -44,6 +44,32 @@ describe("mcp-server-connector cinatra.configSchema", () => {
     expect(validateConfigSchema(configSchema)).toEqual([]);
   });
 
+  it("references exactly the four contract action ids (base fields and every tab)", () => {
+    // listServers + connectionServiceReady are this connector's read/probe
+    // actions (register.ts); createServer + deleteServer are the host's write
+    // actions, bound by the host to the package whose configSchema names both.
+    // An extra id would reach the host action endpoint with no handler behind
+    // it. Moved here from the core suite (cinatra-ai/cinatra#4853).
+    const ids = new Set<string>();
+    const collect = (fields: Field[]) => {
+      for (const f of fields) {
+        if (f.kind === "status-probe" || f.kind === "named-action") ids.add(f.actionId as string);
+        else if (f.kind === "advisory") ids.add(f.probeActionId as string);
+        else if (f.kind === "record-list") {
+          ids.add(f.listActionId as string);
+          if (f.deleteActionId) ids.add(f.deleteActionId as string);
+        } else if (f.kind === "dynamic-select-options") ids.add(f.optionsAction as string);
+      }
+    };
+    collect(setupFields);
+    for (const tab of tabs) collect(tab.fields);
+    const hydrateAction = (configSchema as { hydrateAction?: string }).hydrateAction;
+    if (hydrateAction) ids.add(hydrateAction);
+    expect([...ids].sort()).toEqual(
+      ["connectionServiceReady", "createServer", "deleteServer", "listServers"].sort(),
+    );
+  });
+
   it("covers every required setup element from the issue (the Setup tab)", () => {
     const fields = setupFields;
     const byKind = (k: string) => fields.filter((f) => f.kind === k);
