@@ -34,9 +34,10 @@ accepted but flagged and never injected, because LLM providers cannot reach it.
 
 ## Required permissions
 
-- **In Cinatra:** the connector is `admin` visibility. Registering a global
-  server requires platform admin, because such a server is injected into every
-  agent's toolbox with no per-call approval — a platform-wide trust mutation.
+- **In Cinatra:** the default scope of the connector is the workspace, as
+  `cinatra/config.json` declares. Registering a global server requires platform
+  admin, because such a server is injected into every agent's toolbox with no
+  per-call approval — a platform-wide trust mutation.
   Any authenticated user may register a personal server bound to their own
   user id. (Organization and Team scopes are not offered — the host does not
   support them.)
